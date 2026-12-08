@@ -1,0 +1,95 @@
+html.atoll-active{overflow:hidden}
+dialog.atoll-dialog{
+  --aj-paper:#ece9e3;--aj-ink:#241f1d;--aj-accent:#12a2a6;--aj-muted:#655e53;--aj-rule:#b9b1a187;
+  box-sizing:border-box;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+  padding:0;border:0;border-radius:0;background:var(--aj-paper);overflow:hidden;color:var(--aj-ink);
+  isolation:isolate;overscroll-behavior:none
+}
+.atoll-dialog::backdrop{background:#ece9e3}
+.atoll-stage{position:absolute;inset:4% min(20.3vw,265px) 0 0;touch-action:none;overflow:hidden;cursor:grab}
+.atoll-stage:active{cursor:grabbing}
+.atoll-stage canvas{width:100%;height:100%;display:block;touch-action:none;outline-offset:-2px}
+.atoll-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.atoll-heading{position:absolute;top:clamp(22px,7.4vh,78px);left:clamp(22px,5.2vw,86px);width:min(435px,57vw);pointer-events:none}
+.atoll-heading p,.atoll-help p,.atoll-panel h3{margin:0}
+.atoll-eyebrow{display:flex;align-items:center;gap:.62em;color:#287676;font-size:12px;font-weight:720;letter-spacing:.22em}
+.atoll-eyebrow::before{content:"";display:inline-block;width:21px;border-top:1px solid var(--aj-accent)}
+.atoll-heading h2{margin:6px 0 9px;color:var(--aj-ink);font:italic 650 clamp(38px,6.55vw,100px)/1.07 "Noto Serif CJK SC", "Songti SC","STSong",Georgia,serif;white-space:nowrap;letter-spacing:.045em}
+.atoll-heading h2 span{font-family:Georgia,serif;color:var(--aj-accent);font-weight:400}
+.atoll-intro{max-width:345px;font-size:clamp(12px,1.38vw,15px);color:#504941;line-height:1.65;letter-spacing:.02em}
+.atoll-engine{
+  display:inline-flex;align-items:center;gap:6px;margin-top:13px;border-radius:999px;
+  border:1px solid #91b5ac;background:#ebeee4dc;padding:5px 9px;color:#24665f;
+  font:650 10px/1.2 system-ui,sans-serif;letter-spacing:.085em
+}
+.atoll-engine::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--aj-accent)}
+.atoll-engine[data-mode="static"]::before,.atoll-engine[data-mode="loading"]::before{background:#908577}
+.atoll-close{position:absolute;top:clamp(15px,4.2vh,42px);right:clamp(15px,3.4vw,52px);border:1px solid var(--aj-rule);color:var(--aj-ink);background:#f5f1e8dc;border-radius:99px;font-size:12px;font-weight:720;padding:8px 13px;box-shadow:0 3px 12px #241f1d13}
+.atoll-close span{padding-right:4px;font-size:17px;line-height:.75}
+.atoll-help{position:absolute;bottom:clamp(23px,5.1vh,48px);left:clamp(23px,5.2vw,86px);max-width:380px;pointer-events:none}
+.atoll-help h3{margin:0 0 5px;color:#2a7776;font-size:12px;letter-spacing:.15em}
+.atoll-help p{font-size:13px}
+.atoll-help .atoll-gestures,.atoll-help .atoll-desktop-gesture{font-size:10px;line-height:1.55;color:var(--aj-muted)}
+.atoll-help .atoll-gestures{margin-top:5px}
+.atoll-panel{
+  position:absolute;right:clamp(14px,3.3vw,50px);top:50%;transform:translateY(-43%);width:clamp(238px,26vw,309px);
+  max-height:calc(100% - 106px);overflow:auto;overscroll-behavior:contain;padding:15px;
+  border:1px solid #fff9eb;border-radius:19px;background:#f9f6ecb8;
+  backdrop-filter:blur(19px) saturate(124%);box-shadow:0 12px 48px #5b4a3323
+}
+.atoll-panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.atoll-panel h3{font:700 15px/1.3 system-ui,sans-serif}
+.atoll-drawer{display:none;border:0;background:transparent;color:#316e69;font-size:11px;font-weight:750;padding:6px 0 6px 10px}
+.atoll-fallback-note{padding:6px 8px;margin-bottom:8px;border:1px solid #cfbcab;border-radius:8px;background:#f7e8d1;color:#5b4931;font-size:11px}
+.atoll-actions,.atoll-secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.atoll-actions button,.atoll-secondary button{
+  min-height:35px;white-space:nowrap;border-radius:8px;font-size:11px;font-weight:740;padding:6px 5px
+}
+.atoll-actions button{background:#2b302b;color:#f6f0dc}
+.atoll-actions button:active{background:#335d55}
+.atoll-actions button:disabled,.atoll-secondary button:disabled,.atoll-flavors button:disabled{opacity:.47;cursor:default}
+.atoll-telemetry{margin:10px 0 5px;display:flex;gap:4px;justify-content:space-between;align-items:center;color:var(--aj-muted);font-size:10px;white-space:nowrap;letter-spacing:.005em}
+#atoll-plane-state{color:#1b7774;font-weight:710}
+#atoll-counts b{color:var(--aj-ink);font-variant-numeric:tabular-nums}
+.atoll-progress{height:2px;overflow:hidden;background:#b5bfb5a6;border-radius:9px}
+.atoll-progress span{display:block;width:100%;height:100%;background:var(--aj-accent);transform:scaleX(0);transform-origin:left;transition:transform .14s linear}
+.atoll-flavors{padding-top:12px;margin-top:11px;border-top:1px solid #a8a39060}
+.atoll-flavors > div{display:flex;gap:5px;margin:8px 0 10px}
+.atoll-flavors button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:32px;white-space:nowrap;padding:4px 2px;border:1px solid #b8b0a066;border-radius:7px;color:var(--aj-ink);background:#f5f2e7;font-size:10px}
+.atoll-flavors button span{display:block;width:9px;height:9px;border-radius:50%;background:#16a7a4}
+.atoll-flavors button[data-atoll-flavor="1"] span{background:#296eaf}
+.atoll-flavors button[data-atoll-flavor="2"] span{background:#7a9d36}
+.atoll-flavors button[aria-pressed="true"]{border-color:#66a39b;background:#e7eee3}
+.atoll-sliders{display:grid;gap:5px;margin:0 0 10px}
+.atoll-sliders label{display:grid;grid-template-columns:minmax(90px,.92fr) 1fr;align-items:center;gap:6px;font-size:11px}
+.atoll-sliders label>span{display:flex;justify-content:space-between;gap:3px;white-space:nowrap}
+.atoll-sliders output{display:inline;min-width:1ch;margin-left:2px;color:#317471;font-size:10px;text-align:right;font-variant-numeric:tabular-nums}
+.atoll-sliders input{width:100%;height:26px;margin:0;accent-color:var(--aj-accent);touch-action:pan-y}
+.atoll-secondary button{background:#eae5d8;color:#413b32;border:1px solid #bcb5a461}
+.atoll-secondary button[aria-pressed="true"]{background:#dbe9dd;border-color:#9abab0}
+@media(max-width:760px){
+  .atoll-stage{inset:78px 0 102px}
+  .atoll-heading{left:17px;top:20px;width:calc(100% - 34px)}
+  .atoll-heading h2{font-size:clamp(32px,9.2vw,60px);margin:4px 0 4px}
+  .atoll-intro{max-width:min(280px,83vw);line-height:1.43}
+  .atoll-engine{margin-top:7px}
+  .atoll-close{right:13px;top:15px;padding:7px 9px;font-size:11px}
+  .atoll-help{left:17px;bottom:calc(133px + env(safe-area-inset-bottom));width:calc(100% - 34px);max-width:none}
+  .atoll-help h3{margin:0 0 1px}
+  .atoll-help p{font-size:11px}
+  .atoll-help .atoll-gestures{margin-top:1px}
+  .atoll-help .atoll-desktop-gesture{display:none}
+  .atoll-panel{inset:auto 9px max(8px,env(safe-area-inset-bottom));transform:none;width:auto;max-height:min(64dvh,440px);padding:10px 12px}
+  .atoll-panel-title{margin-bottom:4px}
+  .atoll-telemetry{margin:6px 0 4px;font-size:10px}
+  .atoll-drawer{display:block}
+  .atoll-panel-extra{display:none}
+  .atoll-dialog.atoll-drawer-open .atoll-panel-extra{display:block}
+  .atoll-dialog.atoll-drawer-open .atoll-help{display:none}
+}
+@media(max-height:440px){
+  .atoll-heading{top:10px}
+  .atoll-heading h2{font-size:clamp(27px,5vw,50px)}
+  .atoll-help{display:none}
+  .atoll-panel{max-height:calc(100% - 48px)}
+}

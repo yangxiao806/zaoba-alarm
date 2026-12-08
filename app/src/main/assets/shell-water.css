@@ -1,0 +1,75 @@
+:root{
+  --paper:#94c6bf;
+  --surface:#f1faf4f2;
+  --ink:#15383a;
+  --muted:#2e5755;
+  --line:#53898556;
+  --green:#143e43;
+  --green-light:#d2ebe4;
+  --accent:#dbefab
+}
+body{background:#94c6bf url("shell-water-still.webp") center/cover fixed no-repeat}
+.shell{position:relative;z-index:1;background:transparent;box-shadow:none}
+.shell-water{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;visibility:hidden}
+.shell-water-live{visibility:visible}
+.shell-wakes{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none;contain:layout paint}
+.shell-wake{
+  position:absolute;width:min(59vw,270px);aspect-ratio:1;pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,transparent 53%,#eefcf836 58%,transparent 63%,transparent 79%,#14656b33 84%,#ebfff3ba 87%,transparent 92%);
+  will-change:transform,opacity;
+  animation:shell-wave .88s cubic-bezier(.12,.44,.34,1) forwards
+}
+@keyframes shell-wave{
+  0%{transform:translate(-50%,-50%) scale(.08);opacity:0}
+  12%{opacity:.9}
+  57%{opacity:.57}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:0}
+}
+.brand-icon{background:#e4f3d5;color:#245159;border:1px solid #b2d1b790}
+.date,.top h1,.shell .section-head h2,.day-head h3,.shell .section-head p{
+  color:#102b32;text-shadow:0 1px #e0f5efae,0 0 5px #e0f5ef86
+}
+.date{font-weight:620}
+.shell .section-head p{font-weight:570}
+.hero{
+  background:linear-gradient(122deg,#123d43f5,#10343aed 73%,#225257f0);
+  border:1px solid #c7eee834;box-shadow:0 11px 28px #1c555e3b;
+}
+.hero-decoration,.hero-decoration i{border-color:#7eb9b13f}
+.hero-detail{color:#deeeea}
+.hero-bottom{border-color:#6d9e9d7a}
+.pill{background:#28545a;color:#f0f6e0;border-color:#6b9a9b}
+.weather-card,.setting-card,.upcoming,.week-table-scroll{
+  background:var(--surface);border-color:#ecfaf2ad;box-shadow:0 3px 9px #17464e13
+}
+.weather-card{color:#1c4144}
+.weather-glyph{background:#e7efc8;color:#777742}
+.weather-copy small{color:#355f60}
+.row+.row{border-top-color:#709b9780}
+.row-day{background:#dbece2;color:#29565a}
+.row-day small,.row-content small{color:#345d5d}
+.row-time{color:#1b5156}
+.row.empty .row-content strong,.row.empty .row-time{color:#52716c}
+.quiet{background:#e2f1e5;color:#245358;border:1px solid #3f807a27}
+.quiet:active{background:#c8e7dc}
+.primary{color:#f2fbf6}
+.week-controls button,.week-days button{background:#e4f0e5;color:#1b4950}
+.week-days button[aria-pressed="true"]{background:#194954;color:#e6f5ee}
+.week-days button strong{color:#1b4950}
+.week-days button[aria-pressed="true"] strong{color:#fff}
+.scan-banner,.term-status,.class-destination{background:#e0eee2}
+nav{background:#eef8f2f5;border-top-color:#5f999e82;box-shadow:0 -5px 22px #153c4217}
+nav button{color:#386165}
+nav button[aria-current="page"]{color:#194d52}
+nav button[aria-current="page"] .nav-icon{background:#cde6de}
+dialog:not(.atoll-dialog):not(.bottle-dialog){background:#edf8f3;border-color:#81aaab;box-shadow:0 14px 46px #15383a45}
+dialog:not(.atoll-dialog):not(.bottle-dialog)::backdrop{background:#10393c63}
+@media(prefers-reduced-motion:reduce){
+  .shell-water{visibility:hidden}
+  .shell-wake{width:80px;animation-name:shell-wave-still;animation-duration:.25s}
+  @keyframes shell-wave-still{
+    from{transform:translate(-50%,-50%);opacity:.48}
+    to{transform:translate(-50%,-50%);opacity:0}
+  }
+}

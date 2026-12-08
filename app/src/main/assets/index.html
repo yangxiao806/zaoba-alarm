@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>早八闹钟</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bottle.css">
+<link rel="stylesheet" href="atoll.css">
+<link rel="stylesheet" href="shell-water.css">
+<script src="schedule.js" defer></script>
+<script src="vision-data.js" defer></script>
+<script src="app.js" defer></script>
+<script src="vision-ui.js" defer></script>
+<script src="weather-cities.js" defer></script>
+<script src="weather.js" defer></script>
+<script src="bottle-graphics.js" defer></script>
+<script src="bottle-models.js" defer></script>
+<script src="bottle.js" defer></script>
+<script src="atoll-sim.js" defer></script>
+<script src="atoll-models.js" defer></script>
+<script src="atoll-renderer.js" defer></script>
+<script src="atoll-fallback.js" defer></script>
+<script src="atoll.js" defer></script>
+<script src="shell-water.js" defer></script>
+</head>
+<body>
+<canvas class="shell-water" id="shell-water" aria-hidden="true"></canvas>
+<div class="shell-wakes" id="shell-wakes" aria-hidden="true"></div>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i class="icon alarm"></i></span><h1>早八闹钟</h1></div>
+    <span class="date" id="today"></span>
+  </header>
+  <main>
+    <section id="home" aria-label="首页">
+      <article class="hero">
+        <div class="hero-decoration" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+        <div class="hero-top"><span>下一次闹钟</span><span id="alarm-status" class="pill"></span></div>
+        <div class="hero-time" id="alarm-time"></div>
+        <div class="hero-detail" id="alarm-detail"></div>
+        <div class="hero-bottom">
+          <span id="lead-summary"></span>
+          <label class="switch"><input id="alarm-toggle" type="checkbox" aria-label="启用课表闹钟"><span></span></label>
+        </div>
+      </article>
+      <button class="quiet clock-backup-button" id="clock-backup-open" type="button" hidden>设为系统闹钟 <span aria-hidden="true">›</span></button>
+      <button class="weather-card" id="open-weather" type="button" hidden>
+        <span class="weather-glyph" aria-hidden="true">☀</span>
+        <span class="weather-copy"><strong id="weather-card-title">今日天气</strong><small id="weather-card-summary">选择所在城市</small></span>
+        <span class="row-chevron" aria-hidden="true">›</span>
+      </button>
+      <div class="notice" id="permission-notice" hidden>
+        <strong id="notice-title"></strong><p id="notice-message"></p><button class="quiet" id="notice-action" type="button"></button>
+      </div>
+      <div class="section-head"><div><h2>未来七天</h2><p>按当天课程和闹钟设置计算</p></div><button id="open-schedule" class="quiet" type="button">查看课表 <span aria-hidden="true">›</span></button></div>
+      <div class="upcoming" id="upcoming"></div>
+    </section>
+    <section id="schedule" aria-label="课表" hidden>
+      <div class="section-head page-head"><div><h2>我的课表</h2><p id="week-label"></p></div><button class="primary small" id="add-course" type="button"><span aria-hidden="true">＋</span> 添加课程</button></div>
+      <div class="class-destination" id="class-destination" hidden></div>
+      <button class="scan-banner" id="open-import" type="button">
+        <span class="scan-mark" aria-hidden="true"><i class="scan-symbol"></i></span>
+        <span><strong>截图导入</strong><small>识别课程、节次和教室</small></span>
+        <span class="row-chevron" aria-hidden="true">›</span>
+      </button>
+      <div id="term-status" class="term-status">
+        <span id="term-status-text"></span><button class="quiet" id="calibrate-week" type="button">校准周次</button>
+      </div>
+      <div class="week-controls"><button id="previous-week" type="button" aria-label="上一周">‹</button><button id="current-week" type="button">回到本周</button><button id="next-week" type="button" aria-label="下一周">›</button></div>
+      <div class="week-actions">
+        <button class="quiet" id="sync-week" type="button">同步到后续周</button>
+        <button class="danger" id="clear-week" type="button">清空本周</button>
+      </div>
+      <div id="week-days" class="week-days" aria-label="选择一天"></div>
+      <div class="week-table-scroll" id="week-table-scroll" tabindex="0" aria-label="整周课表，可横向滚动" hidden>
+        <table class="week-table" id="week-table" aria-label="整周课表"></table>
+      </div>
+      <div class="section-head day-head"><div><h3 id="selected-date"></h3><p id="day-note"></p></div><button class="quiet" type="button" id="add-exception">临时调整</button></div>
+      <div id="day-classes" class="upcoming"></div>
+      <div id="bottle-dock" class="bottle-dock">
+        <article class="bottle-card" id="bottle-card" aria-labelledby="bottle-title">
+          <header class="bottle-header">
+            <div><h3 id="bottle-title">瓶中沧海</h3><p id="bottle-status">北京时间</p></div>
+            <div class="bottle-scenes">
+              <button class="bottle-expand" id="atoll-open" type="button">环礁果冻 ↗</button>
+              <button class="bottle-expand" id="bottle-expand" type="button" aria-label="展开瓶中沧海">展开 ⤢</button>
+            </div>
+          </header>
+          <div class="bottle-frame" id="bottle-frame">
+            <canvas id="bottle-canvas" width="800" height="480" tabindex="0" role="img" aria-label="海岸木桌上的玻璃瓶，瓶内有体素海洋、三桅帆船和灯塔。方向键旋转，加减键缩放，空格触发风暴。"></canvas>
+            <p class="bottle-fallback" id="bottle-fallback" hidden>3D 渲染暂不可用</p>
+          </div>
+          <footer class="bottle-toolbar" aria-label="场景控制">
+            <div class="bottle-zoom" role="group" aria-label="镜头缩放">
+              <button type="button" id="bottle-zoom-out" aria-label="拉远">−</button>
+              <button type="button" id="bottle-reset" aria-label="复位视角">复位</button>
+              <button type="button" id="bottle-zoom-in" aria-label="拉近">＋</button>
+            </div>
+            <button class="bottle-storm" id="bottle-storm" type="button" aria-pressed="false" title="按住触发，可用空格键">ϟ 长按风暴</button>
+          </footer>
+          <p class="bottle-help">拖动环视 · 双指或滚轮缩放</p>
+        </article>
+      </div>
+    </section>
+    <section id="activities" aria-label="课外社团" hidden>
+      <div class="section-head page-head"><div><h2>课外／社团</h2><p>设好活动时间和提前量，到点发通知。</p></div><button class="primary small" id="add-activity" type="button">添加活动</button></div>
+      <div class="notice" id="activity-notice" hidden>
+        <strong id="activity-notice-text"></strong><button class="quiet" id="activity-permission" type="button">去设置</button>
+      </div>
+      <div id="activity-list" class="upcoming"></div>
+    </section>
+    <section id="settings" aria-label="设置" hidden>
+      <div class="section-head page-head"><div><h2>闹钟设置</h2><p>按你的出门节奏来。</p></div></div>
+      <form class="setting-card" id="study-settings-form">
+        <div class="study-heading">
+          <h3>早自习闹钟</h3>
+          <label class="switch"><input id="study-enabled" type="checkbox" aria-label="启用早自习闹钟"><span></span></label>
+        </div>
+        <p class="scan-note" id="study-rule"></p>
+        <div class="two-fields study-fields">
+          <label>早自习开始时间<input id="study-start" type="time"></label>
+          <label>提前分钟数<input id="study-lead" type="number" min="0" max="720" step="1" inputmode="numeric" value="30" required></label>
+        </div>
+        <p class="form-error" id="study-error" role="alert" hidden></p>
+        <button class="quiet" id="save-study" type="submit">保存早自习设置</button>
+      </form>
+      <form class="setting-card" id="no-morning-settings">
+        <div class="study-heading">
+          <h3>无早课闹钟</h3>
+          <label class="switch"><input id="no-morning-enabled" type="checkbox" aria-label="启用无早课闹钟"><span></span></label>
+        </div>
+        <p class="scan-note">当天 12:00 前没有课时，按这里设定的时间响铃。全天没课也适用。</p>
+        <div class="time-setting">
+          <label>响铃时间<input id="no-morning-time" type="time" required></label>
+          <button class="quiet" type="submit" aria-label="保存无早课闹钟时间">保存时间</button>
+        </div>
+      </form>
+      <div class="setting-card">
+        <label for="lead">普通课程提前量</label>
+        <div class="field-unit"><input id="lead" type="number" min="0" max="720" step="1" inputmode="numeric"><span>分钟</span></div>
+        <div class="presets" id="lead-presets"><button type="button" data-min="30">30 分钟</button><button type="button" data-min="45">45 分钟</button><button type="button" data-min="60">60 分钟</button><button type="button" data-min="90">90 分钟</button></div>
+      </div>
+      <div class="setting-card">
+        <h3>学期</h3>
+        <div class="two-fields"><label>第 1 周周一<input id="term-start" type="date" required></label><label>总周数<input id="term-weeks" type="number" min="1" max="52" step="1" inputmode="numeric" required></label></div>
+        <div class="settings-actions"><button id="save-term" class="quiet" type="button">保存学期日期</button><button id="settings-calibrate-week" class="quiet" type="button">校准周次</button></div>
+      </div>
+      <button class="setting-card settings-link" id="open-period-settings" type="button">
+        <span><strong>节次时间表</strong><small id="period-settings-summary"></small></span><span class="row-chevron" aria-hidden="true">›</span>
+      </button>
+      <form class="setting-card" id="guard-card">
+        <div class="study-heading">
+          <h3>后台守护</h3>
+          <label class="switch"><input id="guard-enabled" type="checkbox" aria-label="开启闹钟后台守护"><span></span></label>
+        </div>
+        <p class="scan-note">由手机系统在设定时间唤醒检查。划走应用后仍会按计划检查，平时通知栏保持安静。</p>
+        <div class="time-setting">
+          <label>每日检查时间<input id="guard-time" type="time" required></label>
+          <button class="quiet" type="submit" aria-label="保存后台守护时间">保存时间</button>
+        </div>
+        <p class="scan-note" id="guard-status" role="status"></p>
+        <div class="settings-actions"><button class="quiet" type="button" id="open-app-settings">手机应用设置</button></div>
+      </form>
+      <button class="setting-card settings-link" id="open-ringtone-picker" type="button" hidden>
+        <span><strong>闹钟铃声</strong><small id="ringtone-label"></small></span><span class="row-chevron" aria-hidden="true">›</span>
+      </button>
+      <div class="setting-card">
+        <h3>试响和权限</h3>
+        <div class="settings-actions"><button id="test-alarm" class="primary small" type="button">10 秒后试响</button><button id="cancel-test" class="quiet" type="button" hidden>取消试响</button></div>
+        <div id="system-actions" class="settings-actions">
+          <button class="quiet" type="button" data-permission="1">准时响铃权限</button>
+          <button class="quiet" type="button" data-permission="2">通知</button>
+          <button class="quiet" type="button" data-permission="3">锁屏提醒</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav aria-label="主要页面">
+    <button type="button" data-page="home" aria-current="page"><span class="nav-icon" aria-hidden="true"><i class="icon alarm"></i></span>闹钟</button>
+    <button type="button" data-page="schedule"><span class="nav-icon" aria-hidden="true"><i class="icon calendar"></i></span>课表</button>
+    <button type="button" data-page="activities"><span class="nav-icon" aria-hidden="true"><i class="icon flag"></i></span>课外</button>
+    <button type="button" data-page="settings"><span class="nav-icon" aria-hidden="true"><i class="icon sliders"></i></span>设置</button>
+  </nav>
+</div>
+<dialog class="bottle-dialog" id="bottle-dialog" aria-labelledby="bottle-title"></dialog>
+<dialog id="atoll-dialog" class="atoll-dialog" aria-labelledby="atoll-title">
+  <div class="atoll-stage" id="atoll-stage">
+    <canvas id="atoll-canvas" tabindex="0" role="img" aria-label="白沙果冻泻湖，带珊瑚、小岛、六座水上屋和水上飞机。方向键环绕，加号减号缩放。"></canvas>
+    <img id="atoll-poster" class="atoll-poster" src="atoll-poster.webp" alt="环礁果冻微缩景观" draggable="false" hidden>
+  </div>
+  <header class="atoll-heading">
+    <p class="atoll-eyebrow">材质研究</p>
+    <h2 id="atoll-title">环礁 <span>/</span> 果冻。</h2>
+    <p class="atoll-intro">六座高脚水上屋，一架来来去去的水上飞机，还有在下方果冻里滑行的鹞鲼。</p>
+    <span id="atoll-engine" class="atoll-engine" data-mode="loading" role="status">正在启动渲染</span>
+  </header>
+  <button id="atoll-close" class="atoll-close" type="button" aria-label="返回瓶中沧海"><span aria-hidden="true">‹</span> 瓶中沧海</button>
+  <div class="atoll-help">
+    <h3>玩法</h3>
+    <p>搅动泻湖。喂喂鱼。挥手送水上飞机起飞。</p>
+    <p class="atoll-gestures">拖水面搅动，拖空处环绕。双指缩放或平移倾斜。</p>
+    <p class="atoll-desktop-gesture">滚轮缩放，按 Alt 拖动倾斜。</p>
+  </div>
+  <aside class="atoll-panel" id="atoll-panel" aria-label="泻湖控制">
+    <div class="atoll-panel-title">
+      <h3>泻湖</h3>
+      <button id="atoll-drawer" class="atoll-drawer" type="button" aria-expanded="false" aria-controls="atoll-panel-extra">展开控制 <span aria-hidden="true">⌃</span></button>
+    </div>
+    <div id="atoll-fallback-note" class="atoll-fallback-note" hidden role="status"></div>
+    <div class="atoll-actions">
+      <button id="atoll-plane" type="button" disabled>水上飞机</button>
+      <button id="atoll-feed" type="button" disabled>喂鱼</button>
+      <button id="atoll-ring" type="button" disabled>放游泳圈</button>
+    </div>
+    <div class="atoll-telemetry">
+      <span id="atoll-plane-state">停泊浮台</span>
+      <span id="atoll-counts"><b id="atoll-landings">0</b> 降落 · <b id="atoll-fed">0</b> 已喂 · <b id="atoll-floating">0</b> 漂浮中</span>
+    </div>
+    <div id="atoll-progress" class="atoll-progress" role="progressbar" aria-label="水上飞机航程" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <div class="atoll-panel-extra" id="atoll-panel-extra">
+      <div class="atoll-flavors">
+        <h3>口味</h3>
+        <div role="group" aria-label="果冻口味">
+          <button type="button" data-atoll-flavor="0" aria-pressed="true"><span></span>青绿</button>
+          <button type="button" data-atoll-flavor="1" aria-pressed="false"><span></span>宝石蓝</button>
+          <button type="button" data-atoll-flavor="2" aria-pressed="false"><span></span>青柠</button>
+        </div>
+      </div>
+      <div class="atoll-sliders">
+        <label><span>硬度 <output id="atoll-hardness-value"></output></span><input id="atoll-hardness" type="range"></label>
+        <label><span>波浪阻尼 <output id="atoll-damping-value"></output></span><input id="atoll-damping" type="range"></label>
+        <label><span>潮位（±10 cm） <output id="atoll-tide-value"></output></span><input id="atoll-tide" type="range" min="-10" max="10" value="0" step="1"></label>
+      </div>
+      <div class="atoll-secondary">
+        <button id="atoll-reset" type="button" disabled>重置</button>
+        <button id="atoll-pause" type="button" disabled aria-pressed="false">暂停</button>
+        <button id="atoll-view-reset" type="button" disabled>重置视角</button>
+      </div>
+    </div>
+  </aside>
+</dialog>
+<dialog id="weather-dialog" aria-labelledby="weather-title">
+  <div class="section-head"><div><h2 id="weather-title">今日天气</h2><p id="weather-city-label">选择学校所在的城市</p></div><button class="close" type="button" data-close aria-label="关闭天气">×</button></div>
+  <div class="weather-reading" id="weather-reading" hidden>
+    <strong id="weather-now"></strong><div id="weather-today"></div>
+    <small id="weather-updated-at"></small>
+  </div>
+  <div id="weather-controls" class="settings-actions" hidden>
+    <button class="quiet" type="button" id="weather-refresh">刷新天气</button>
+    <button class="quiet" type="button" id="weather-switch">更换城市</button>
+  </div>
+  <form id="weather-search" hidden>
+    <label for="weather-query">查找城市或区县</label>
+    <div class="weather-search-line"><input id="weather-query" placeholder="例如 杭州市、海淀区" type="search" maxlength="80" required><button class="primary small" type="submit">搜索</button></div>
+    <div id="weather-choices"></div>
+    <button class="quiet" type="button" id="weather-more" hidden>联网查更多</button>
+  </form>
+  <p class="scan-note" id="weather-message" role="status"></p>
+  <p class="weather-source">天气和城市站点来自中国天气网。</p>
+</dialog>
+<dialog id="clock-backup-dialog" aria-labelledby="clock-backup-title">
+  <div class="section-head">
+    <div><h2 id="clock-backup-title">系统闹钟备份</h2><p id="clock-backup-date"></p></div>
+    <button class="close" type="button" data-close aria-label="关闭">×</button>
+  </div>
+  <p class="scan-note" id="clock-backup-note"></p>
+  <p class="form-error" id="clock-backup-error" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button class="quiet" id="clock-show" type="button">打开时钟</button>
+    <button class="primary" id="clock-backup-set" type="button">交给系统时钟</button>
+  </div>
+</dialog>
+<dialog id="sync-week-dialog" aria-labelledby="sync-week-title">
+  <form id="sync-week-form">
+    <div class="section-head"><div><h2 id="sync-week-title">同步到后续周</h2><p id="sync-week-source"></p></div><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <div id="sync-week-fields">
+      <label>同步至第几周<input id="sync-week-end" type="number" required inputmode="numeric"></label>
+      <p class="scan-note">从下一周起复制课程，跳过已有课程占用的时段。</p>
+    </div>
+    <p class="form-error" id="sync-week-status" role="status" hidden></p>
+    <p class="scan-note" id="stop-week-note" hidden>停止后续重复也会结束旧版导入的跨周安排。</p>
+    <div class="dialog-actions">
+      <button class="danger" id="stop-week-sync" type="button" hidden>停止后续重复</button>
+      <button class="primary" id="commit-week-sync" type="submit">确认同步</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="clear-week-dialog" aria-labelledby="clear-week-title">
+  <form id="clear-week-form">
+    <div class="section-head"><div><h2 id="clear-week-title">清空本周课表</h2><p id="clear-week-source"></p></div><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <p class="scan-note">将删除这周的课程和临时调课，并重算起床闹钟。其他周的课程会保留。</p>
+    <div class="dialog-actions">
+      <button class="quiet" type="button" data-close>取消</button>
+      <button class="danger" type="submit">确认清空</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="course-dialog">
+  <form id="course-form">
+    <div class="section-head"><h2 id="course-title">添加课程</h2><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <label>课程名称<input id="course-name" required maxlength="50" placeholder="例如 高等数学"></label>
+    <label>教室或场地<input id="course-room" maxlength="80" placeholder="例如 教学楼A-201"></label>
+    <div class="two-fields"><label>星期<select id="course-day">
+      <option value="0">周一</option><option value="1">周二</option><option value="2">周三</option><option value="3">周四</option><option value="4">周五</option><option value="5">周六</option><option value="6">周日</option>
+    </select></label><label>开始时间<input id="course-time" type="time" required value="08:00"></label></div>
+    <label>使用节次时间表<select id="course-period"></select></label>
+    <label>第一个课时（选填）<input id="course-start-period" type="number" min="1" max="24" step="1" inputmode="numeric"></label>
+    <p class="scan-note" id="course-period-range" aria-live="polite"></p>
+    <div class="two-fields"><label>起始周<input id="course-first" required type="number" min="1" max="52" inputmode="numeric"></label><label>结束周<input id="course-last" required type="number" min="1" max="52" inputmode="numeric"></label></div>
+    <label>上课周<select id="course-repeat"><option value="all">每周</option><option value="odd">单周</option><option value="even">双周</option></select></label>
+    <p class="form-error" id="course-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button class="danger" type="button" id="remove-course" hidden>删除课程</button><button class="primary" type="submit">保存课程</button></div>
+  </form>
+</dialog>
+<dialog id="activity-dialog" aria-labelledby="activity-title">
+  <form id="activity-form">
+    <div class="section-head"><h2 id="activity-title">添加活动</h2><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <label>活动名称<input id="activity-name" maxlength="50" required></label>
+    <label>教室或场地<input id="activity-room" maxlength="80"></label>
+    <div class="two-fields">
+      <label>日期<input id="activity-date" type="date"></label>
+      <label>开始时间<input id="activity-time" type="time"></label>
+    </div>
+    <label>提前分钟数<input id="activity-lead" type="number" inputmode="numeric" min="0" max="720" required></label>
+    <label class="follow-period"><input id="activity-enabled" type="checkbox"><span>开启这项活动的提醒</span></label>
+    <p class="form-error" id="activity-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button class="danger" id="remove-activity" type="button" hidden>删除活动</button><button class="primary" type="submit">保存活动</button></div>
+  </form>
+</dialog>
+<dialog id="exception-dialog">
+  <form id="exception-form">
+    <div class="section-head"><div><h2>临时调整</h2><p id="exception-date"></p></div><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <label>当天安排<select id="exception-type"><option value="skip">全天无课</option><option value="change">临时指定第一节课</option></select></label>
+    <div id="exception-fields" hidden><label>课程名称<input id="exception-name" maxlength="50" placeholder="临时课程"></label><label>开始时间<input id="exception-time" type="time" value="08:00"></label><label>教室或场地<input id="exception-room" maxlength="80" placeholder="例如 教学楼A-201"></label></div>
+    <div class="dialog-actions"><button class="danger" type="button" id="clear-exception" hidden>恢复原课表</button><button class="primary" type="submit">保存调整</button></div>
+  </form>
+</dialog>
+<dialog id="week-calibration-dialog" aria-labelledby="week-calibration-title">
+  <form id="week-calibration-form">
+    <div class="section-head"><div><h2 id="week-calibration-title">校准周次</h2><p id="week-calibration-date"></p></div><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <label>这一天是学校的第几周<input id="actual-week" type="number" min="1" max="52" step="1" inputmode="numeric" required></label>
+    <p class="scan-note" id="calibrated-start"></p>
+    <div class="dialog-actions"><button class="primary" type="submit">保存周次</button></div>
+  </form>
+</dialog>
+<dialog id="period-settings-dialog" aria-labelledby="period-settings-title">
+  <form id="period-settings-form">
+    <div class="section-head"><div><h2 id="period-settings-title">节次时间表</h2><p>每门课按第一个课时开始、第二个课时结束。</p></div><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+    <div id="period-settings-fields"></div>
+    <p id="period-settings-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button class="quiet" id="add-period-setting" type="button">再加一节</button><button class="primary" type="submit">保存时间表</button></div>
+  </form>
+</dialog>
+<dialog id="import-dialog" class="import-dialog" aria-labelledby="import-title">
+  <div class="section-head"><div><h2 id="import-title">截图导入</h2><p id="import-subtitle">从相册选择一张课表截图。</p></div><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+  <section id="scan-input">
+    <div class="scan-card">
+      <span class="scan-mark" aria-hidden="true"><i class="scan-symbol"></i></span>
+      <div><strong id="screenshot-label">尚未选择截图</strong><small>建议保留星期、节次和周次</small></div>
+      <button class="quiet" id="choose-screenshot" type="button">从相册选择</button>
+    </div>
+    <div class="setting-card model-card">
+      <label for="vision-model">识别模型</label>
+      <select id="vision-model">
+        <option value="0">智谱 GLM-4.1V（免费）</option>
+        <option value="2">硅基流动 千问 3.5-4B（免费）</option>
+        <option value="3">DeepSeek V4.1 Flash（按量计费）</option>
+        <option value="1">智谱 GLM-4.6V（免费）</option>
+      </select>
+      <p id="model-description"></p>
+    </div>
+    <details class="setting-card key-card" id="vision-key">
+      <summary><strong id="key-title">智谱 API Key</strong><span id="key-status"></span></summary>
+      <p id="key-description"></p>
+      <label>API Key<input id="key-value" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256"></label>
+      <div class="settings-actions"><button class="quiet" id="open-key-portal" type="button">前往平台创建</button><button class="primary small" id="save-key" type="button">保存 Key</button><button class="danger" id="clear-key" type="button">清除</button></div>
+    </details>
+    <p class="scan-note" id="scan-destination"></p>
+    <button class="primary scan-submit" id="recognize-screenshot" type="button">识别课表</button>
+    <button class="quiet scan-submit" id="load-demo-week" type="button">试用虚构课表</button>
+  </section>
+  <section id="scan-review" hidden>
+    <div id="period-mapping" class="setting-card" hidden>
+      <h3>补充缺少的节次</h3>
+      <p>已保存的时间可在「设置 → 节次时间表」修改。</p>
+      <div id="period-fields" class="period-fields"></div>
+    </div>
+    <div class="section-head review-head"><div><h3 id="review-title">核对课程</h3><p id="week-default"></p></div></div>
+    <label id="import-week-field">导入第几周<input id="import-week" type="number" min="1" max="52" step="1" inputmode="numeric"></label>
+    <div class="term-status" id="import-term-status" hidden><span>教学周未校准，导入后可能显示在其他日期。</span><button class="quiet" id="import-calibrate-week" type="button">校准周次</button></div>
+    <div id="review-rows" class="review-rows"></div>
+    <section id="review-activity-section" hidden><h3>课外／社团</h3><p class="scan-note">活动会一并保存，可在「课外」里设定提醒。</p><div id="review-activities" class="review-rows"></div></section>
+    <div class="review-footer">
+      <p id="review-count" role="status"></p>
+      <button class="quiet" id="rescan-screenshot" type="button">重新识别</button>
+      <button class="primary" id="commit-import" type="button">导入已选</button>
+    </div>
+  </section>
+  <p id="scan-error" class="form-error" role="alert" hidden></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

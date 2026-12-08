@@ -1,0 +1,29 @@
+.bottle-dock{margin-top:22px}
+.bottle-card{overflow:hidden;border-radius:20px;background:#152828;color:#f3e6c7;border:1px solid #304746;box-shadow:0 9px 22px #28392b1f}
+.bottle-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 12px;background:linear-gradient(105deg,#203737,#152828 78%)}
+.bottle-header h3{margin:0;color:#ffefd0;font-family:"Noto Serif CJK SC","Songti SC",serif;font-size:22px;letter-spacing:.12em;font-weight:700}
+.bottle-header p{margin:3px 0 0;color:#d6c5a1;font-size:11px;letter-spacing:.08em}
+.bottle-expand,.bottle-toolbar button{min-height:38px;border-radius:9px;color:#e6e1cd;background:#2b4240;font-size:12px;font-weight:680;padding:7px 10px;white-space:nowrap}
+.bottle-frame{position:relative;overflow:hidden;aspect-ratio:1.36;background:radial-gradient(ellipse at 45% 20%,#414e5d,#152e3b 75%);border-block:1px solid #73877a55}
+.bottle-frame canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+.bottle-frame canvas:active{cursor:grabbing}
+.bottle-frame.is-static{background:#252829 url("bottle-poster.webp") center/cover no-repeat}
+.bottle-frame.is-static[data-sky="day"]{background-image:url("bottle-day.webp")}
+.bottle-frame.is-static[data-sky="night"]{background-image:url("bottle-night.webp")}
+.bottle-frame.is-static canvas{visibility:hidden}
+.bottle-fallback{position:absolute;bottom:9px;left:12px;margin:0;padding:5px 8px;font-size:11px;border-radius:5px;background:#172625db;color:#fff2d2}
+.bottle-toolbar{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:7px;padding:11px 12px 0}
+.bottle-zoom{display:flex;align-items:center;gap:4px}
+.bottle-toolbar button{padding:7px 9px;min-width:35px}
+.bottle-toolbar button:disabled{opacity:.42;cursor:default}
+.bottle-zoom button:first-child,.bottle-zoom button:last-child{font-size:17px;line-height:1}
+.bottle-toolbar .bottle-storm{border:1px solid #a39d7e88;background:#213431;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.bottle-toolbar .bottle-storm[aria-pressed="true"]{background:#f1ce9a;color:#57372b}
+.bottle-help{margin:6px 12px 10px;color:#c3cabe;font-size:11px;text-align:center}
+.bottle-dialog{padding:0;border:0;max-width:none;width:min(96vw,900px);max-height:94dvh;background:transparent}
+.bottle-dialog::backdrop{background:#111b19e8}
+.bottle-dialog .bottle-frame{height:min(67dvh,575px);aspect-ratio:auto}
+@media(max-width:360px){.bottle-toolbar button{padding-inline:7px}.bottle-header{padding-inline:12px}}
+
+.bottle-scenes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+#atoll-open{background:#2a504b;color:#f0ecd4}
