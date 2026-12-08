@@ -1,0 +1,19 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+android {
+    namespace 'com.zaoba.alarm'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.zaoba.alarm'
+        minSdk 28
+        targetSdk 34
+        versionCode 25
+        versionName '1.24'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
